@@ -1,3 +1,17 @@
+# FFBila · Tiếng Việt hai chiều
+
+[SDK và hướng dẫn tiếng Việt](ffbila/README.md) · [Phòng thử](ffbila/index.html) · [Ghi công và giấy phép](ffbila/THIRD-PARTY-NOTICES.md)
+
+FFBila 0.1.0 dùng chung CVNSS4.0, Base27, trit cân bằng và vòng 108 ô cho nhận dạng và tổng hợp giọng nói. Chạy thử với Node.js 22+ từ thư mục gốc.
+
+```sh
+node ffbila/cli.mjs encode "Xin chào Việt Nam!"
+```
+
+Phần mở rộng nằm trong `ffbila/`. Quy trình đóng góp bên dưới dành cho FFmpeg gốc.
+
+---
+
 # FFmpeg README
 
 FFmpeg is a collection of libraries and tools to process multimedia content

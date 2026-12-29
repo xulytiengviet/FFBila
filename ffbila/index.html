@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFBila · Phòng thử tiếng Việt</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f3eb;color:#143e39;margin:auto;max-width:1000px;padding:4vw;font:16px/1.55 system-ui}
+header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #bdc9be;padding-bottom:16px}
+b{font-size:24px;letter-spacing:-1px}small,label{font-weight:650}h1{font:normal clamp(36px,6vw,64px)/1.1 Georgia;margin:40px 0 22px}
+textarea,article{background:#fffef9;border:1px solid #cdd6ca;border-radius:15px;padding:20px;width:100%;color:inherit}
+textarea{font:21px/1.55 system-ui;resize:vertical;margin:8px 0}button{background:#12564a;color:white;border:0;border-radius:40px;font:600 16px system-ui;padding:13px 22px;cursor:pointer}
+button+button{background:#aa4026}button:last-child{background:#e2e6dc;color:inherit}button:disabled{opacity:.5}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px;margin-top:24px}
+article{min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:148px;overflow:auto;font-size:16px;margin-bottom:0}
+footer{font-size:14px;margin:20px 0}#status{color:#963821}
+</style>
+<header><b>FFBila</b><small>vi-VN　 /　 CVNSS4.0　 /　 0.1</small></header>
+<h1>Nghe và đọc tiếng Việt</h1>
+<label for="input">Văn bản Quốc ngữ</label>
+<textarea id="input" rows="3" maxlength="2000">Xin chào Việt Nam! Tôi yêu tiếng Việt.</textarea>
+<nav><button id="read">Đọc bằng AI</button><button id="mic">Nhận giọng nói</button><button id="stop">Dừng</button></nav>
+<p id="status" role="status"></p>
+<footer>Chế độ trình duyệt dùng Web Speech. Trình duyệt có thể gửi âm thanh hoặc văn bản đến dịch vụ bên ngoài. Chỉ bật micro khi bạn đồng ý. Để xử lý tại máy bằng TinyASR, CIT hoặc Backbone, xem <a href="README.md">hướng dẫn SDK</a>.</footer>
+<section>
+<article><small>CVNSS4.0</small><pre id="cvnss"></pre></article>
+<article><small>Base27 · cặp byte</small><pre id="digits"></pre></article>
+<article><small>Tam phân cân bằng</small><pre id="weights"></pre></article>
+<article><small>Vòng 108 · chỉ số ô</small><pre id="ring"></pre></article>
+</section>
+<p id="info"></p>
+<script type="module">
+import {project,speechText} from './core.mjs'
+const el=id=>document.getElementById(id)
+const status=s=>el('status').textContent=s
+const input=el('input')
+function refresh(){
+  const p=project(input.value)
+  for(const k of ['cvnss','digits','weights','ring'])
+    el(k).textContent=Array.isArray(p[k])?p[k].join(' '):p[k]
+  el('info').textContent=p.weights.length+' trit · '+(p.reversible?'Khôi phục đúng bản NFC':'Giữ chính tả gốc khi đọc')
+  return p
+}
+input.oninput=refresh
+refresh()
+const synth=window.speechSynthesis, ASR=window.SpeechRecognition||window.webkitSpeechRecognition
+let active
+function stop(){active?.abort();synth?.cancel();status('Đã dừng')}
+el('stop').onclick=stop
+el('read').onclick=()=>{
+  stop()
+  const text=speechText(refresh())
+  if(!text.trim())return status('Hãy nhập nội dung.')
+  const voice=synth?.getVoices().find(v=>/^vi(-|_|$)/i.test(v.lang))
+  if(!voice)return status('Chưa tìm thấy giọng tiếng Việt. Kiểm tra giọng hệ thống hoặc dùng SDK.')
+  const u=new SpeechSynthesisUtterance(text)
+  u.lang='vi-VN';u.voice=voice
+  u.onend=()=>status('Đã đọc xong')
+  u.onerror=e=>status('Tổng hợp giọng nói · '+e.error)
+  status('Đang đọc · '+voice.name);synth.speak(u)
+}
+el('mic').onclick=()=>{
+  if(!ASR)return status('Trình duyệt chưa hỗ trợ nhận dạng giọng nói.')
+  synth?.cancel()
+  const r=active=new ASR()
+  r.lang='vi-VN'
+  el('mic').disabled=true
+  status('Đang nghe…')
+  r.onresult=e=>{input.value=e.results[0][0].transcript;refresh();status('Đã nhận văn bản')}
+  r.onerror=e=>status('Micro · '+e.error)
+  r.onend=()=>{active=null;el('mic').disabled=false;if(el('status').textContent==='Đang nghe…')status('Chưa nhận được lời nói')}
+  try{r.start()}catch(e){r.onend();status(e.message)}
+}
+</script>
+</html>
