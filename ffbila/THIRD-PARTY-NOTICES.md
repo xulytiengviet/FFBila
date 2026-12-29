@@ -18,3 +18,7 @@ Mã mới của FFBila trong thư mục này áp dụng [Apache License 2.0](LIC
 | ZeroTTS © ZeroWeight AI | [MIT](https://github.com/zeroweight-ai/ZeroTTS/blob/main/LICENSE). |
 | Bambu Breeze © Biubiu82 | [Apache-2.0](https://huggingface.co/Achilles822/bambu-breeze), tinh chỉnh từ Kokoro-82M. CIT dùng lại phần chuyển chữ thành âm. |
 | Kokoro-82M © hexgrad | [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M). Phonemizer và eSpeak NG có điều khoản GPL riêng, xem thông báo của CIT. |
+
+## Dữ liệu âm vị và giao diện
+
+phones.tsv trích ba cột mã, Quốc ngữ và cách đọc của 16.878 mục SEA trong [B27-G2P](https://github.com/xulytiengviet/B27-G2P/blob/main/NOTICE), loại ba cách đọc IPA thực nghiệm. Dữ liệu dẫn xuất từ [SEA-G2P](https://github.com/pnnbao97/sea-g2p) của pnnbao97 tại b98ca19a1365662d70b06bf4e85dd97256629f65, Apache-2.0. CVNSS4.0 do Trần Tư Bình và Kiều Trường Lâm phát triển. Giao diện tải Be Vietnam Pro và IBM Plex Mono từ Google Fonts, có font hệ thống dự phòng.

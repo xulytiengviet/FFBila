@@ -61,15 +61,38 @@ process.stdin.on('data',b=>n+=b.length).on('end',()=>{
   assert.equal(p.cvnss,'Vidf')
   assert.equal(p.words[0].end,1)
 })
-test('browser module with stub controls',async()=>{
-  const elements={}
-  globalThis.document={getElementById:id=>elements[id]??={value:'Việt'}}
-  globalThis.window={}
-  const code=readFileSync(new URL('./index.html',import.meta.url),'utf8')
-    .split('<script type="module">')[1].split('</script>')[0]
-    .replace('./core.mjs',new URL('./core.mjs',import.meta.url).href)
-  await import('data:text/javascript,'+encodeURIComponent(code))
-  assert.equal(elements.digits.textContent,'353O3J3L')
-  elements.mic.onclick()
-  assert.match(elements.status.textContent,/chưa hỗ trợ/)
+import {FFBila,analyze,readWav,wav16,segments,backbone} from './sdk.mjs'
+test('G2P and unknowns',async()=>{
+  const p=await analyze('Tôi yêu tiếng Việt 2026')
+  assert.equal(p.phones,'t̪ˈoj ˈiɛw t̪ˈiɛɜŋ vˈiɛ6t̪ 2026')
+  assert.ok(p.units.at(-1).unknown)
+})
+test('stream order and sample assembly',async()=>{
+  const sdk=new FFBila({
+    generate:p=>[p.units.length],
+    acoustic:([n])=>[n/4,-1,1],
+    vocoder:frames=>({pcm:Float32Array.from(frames),rate:48000})
+  })
+  const seq=[]
+  const result=await sdk.synthesize('Xin chào! Việt Nam.',{onStage:e=>seq.push(e.name)})
+  assert.deepEqual(seq,['frontend','backbone','acoustic','vocoder','pcm','frontend','backbone','acoustic','vocoder','pcm'])
+  assert.deepEqual([...readWav(result.wav).pcm],[.75,-1,32767/32768,.75,-1,32767/32768])
+})
+test('cancellation, invalid PCM, chunking',async()=>{
+  assert.throws(()=>wav16(Float32Array.of(NaN),16000))
+  assert.throws(()=>readWav(new Uint8Array(60)))
+  await assert.rejects(new FFBila({}).synthesize('Xin',{signal:AbortSignal.abort()}),{name:'AbortError'})
+  assert.deepEqual([...segments('😀'.repeat(481))].map(x=>[...x].length),[240,240,1])
+})
+test('session authentication and WAV response',async t=>{
+  const old=global.fetch
+  t.after(()=>global.fetch=old)
+  global.fetch=async (url,opts)=>{
+    assert.equal(url,'http://127.0.0.1:8765/v1/tts')
+    assert.equal(opts.headers.Authorization,'Bearer sample')
+    assert.equal(JSON.parse(opts.body).text,'Việt')
+    return new Response(wav16(Float32Array.of(.5),48000))
+  }
+  assert.equal((await new FFBila(backbone('sample')).synthesize('Việt')).pcm[0],.5)
+  await assert.rejects(backbone('').voices(),/token/)
 })

@@ -48,7 +48,7 @@ export async function recognize(path,{asr=process.env.FFBILA_ASR,vad=process.env
   }
 }
 
-export async function synthesize(input,{engine='cit',voice,port,key=process.env.CIT_API_KEY}={}) {
+export async function synthesize(input,{engine='cit',voice,port,key=process.env.CIT_API_KEY,token=process.env.BACKBONE_WEB_TOKEN}={}) {
   const packet=typeof input==='string'?project(input):input
   const text=speechText(packet)
   const cit=engine==='cit'
@@ -60,6 +60,7 @@ export async function synthesize(input,{engine='cit',voice,port,key=process.env.
   const route=cit?'/api/tts/generate':'/v1/tts'
   const headers={'content-type':'application/json'}
   if (cit && key) headers['X-API-Key']=key
+  if (!cit && token) headers.Authorization='Bearer '+token
   const res=await fetch('http://127.0.0.1:'+port+route,{method:'POST',headers,
     redirect:'error',signal:AbortSignal.timeout(180000),
     body:JSON.stringify(cit?{text,voice_id:voice}:{text,voice})})
