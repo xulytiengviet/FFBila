@@ -23,7 +23,7 @@ function draw(pcm){
   for(let x=0;x<200;x++){
     let peak=0
     if(pcm)for(let i=Math.floor(x*pcm.length/200);i<(x+1)*pcm.length/200;i++)peak=Math.max(peak,Math.abs(pcm[i]))
-    g.fillStyle=pcm?'#90efd0':'#72ac9f'
+    g.fillStyle=pcm?'#7be0ff':'#7496e3'
     g.fillRect(x*4,82-peak*80,2,2+peak*160)
   }
 }
@@ -32,7 +32,7 @@ function clearAudio(){
   $('player').removeAttribute('src')
   $('player').hidden=$('save').hidden=true
   if(url)URL.revokeObjectURL(url)
-  $('duration').textContent='Chưa có WAV'
+  $('duration').textContent='Chọn Backbone để xem dạng sóng'
   $('format').textContent='PCM'
   draw()
 }

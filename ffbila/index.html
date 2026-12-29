@@ -2,43 +2,66 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FFBila · Phòng giọng nói tiếng Việt</title>
+<title>FFBila SDK · Nhận dạng và tổng hợp giọng nói tiếng Việt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="studio.css">
-<header><div><a class="brand" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#086455"/><path stroke="#ffdc91" stroke-width="3" stroke-linecap="round" d="M8 18v5m6-11v16m6-21v26m6-20v14m6-10v6"/></svg>FFBila</a><nav><a href="#studio">Phòng thử</a><a href="#sdk">Kiến trúc</a><a href="https://github.com/xulytiengviet/FFBila/tree/main/ffbila">GitHub ↗</a></nav></div></header>
-<main>
-<div class="intro"><div><small>FFBILA SDK　 /　 0.2.0</small><h1>Giọng nói tiếng Việt</h1><p>Nhập văn bản hoặc nói vào micro để phân tích âm vị và nghe thử.</p></div><span class="badge">VI　·　CVNSS4.0</span></div>
-<div class="grid" id="studio">
+<meta name="description" content="Thử nhận dạng giọng nói, đọc văn bản, tra âm vị B27-G2P và tích hợp FFBila SDK cho tiếng Việt.">
+<body>
+<header><div><a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2159ef"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M8 18v5m6-11v16m6-21v26m6-20v14m6-10v6"/></svg>FFBila</a>
+<nav><a href="#studio">Phòng thử</a><a href="#sdk">Kiến trúc</a><a href="#start">Cài đặt</a><a class="git" href="https://github.com/xulytiengviet/FFBila">GitHub ↗</a></nav></div></header>
+<main id="top">
+<div class="hero">
+<div><small class="tag">FFBILA　 /　 SDK 0.2.0</small>
+<h1>Nghe và đọc<br><em>tiếng Việt.</em></h1>
+<p>Từ lời nói đến văn bản, từ văn bản đến giọng đọc. Tích hợp cả hai chiều vào ứng dụng với một SDK tiếng Việt.</p>
+<div class="links"><a class="primary" href="#studio">Mở phòng thử　↓</a><a href="#start">Tích hợp SDK　→</a></div></div>
+<div class="dial">
+<div class="row"><small>SÁU THANH TIẾNG VIỆT</small><small>VÒNG 108</small></div>
+<div class="visual">
+<svg viewBox="0 0 520 250" aria-hidden="true" id="orb"><defs><linearGradient id="g"><stop stop-color="#458bff" stop-opacity="0"/><stop offset=".33" stop-color="#63dfff"/><stop offset=".67" stop-color="#9a92ff"/><stop offset="1" stop-color="#576bf7" stop-opacity="0"/></linearGradient></defs>
+<g id="ribbon" fill="none" stroke="url(#g)"></g><circle cx="260" cy="125" r="101" fill="#10265e" stroke="#5275bf"/><g id="cells"></g></svg>
+<div aria-live="polite"><strong id="syllable">má</strong><span id="tone">Thanh sắc</span></div></div>
+<div class="tones" role="group" aria-label="Chọn âm tiết để xem mã"><button>ma</button><button aria-pressed="true">má</button><button>mà</button><button>mả</button><button>mã</button><button>mạ</button></div>
+<div class="row data"><span>CVNSS <b id="encoded">maj</b></span><span>Base27 <b id="base"></b></span><span>Ô vòng <b id="indices"></b></span></div></div>
+</div>
+<div class="stats"><div><b>16.878</b> mục âm vị B27-G2P</div><div><b>27</b> ký hiệu Base27</div><div><b>3</b> trit mỗi ký hiệu</div><div><b>108</b> ô trên vòng mã</div></div>
+<section id="studio"><small>01　/　PHÒNG THỬ</small><h2>Thử giọng của bạn</h2>
+<p>Nhập một câu để xem âm vị hoặc dùng micro để chuyển lời nói thành chữ.</p>
+<div class="grid">
 <article>
-<div class="row"><label for="input">Văn bản Quốc ngữ</label><small id="count"></small></div>
+<div class="row"><label for="input">Văn bản tiếng Việt</label><small id="count"></small></div>
 <textarea id="input" rows="5" maxlength="4000" placeholder="Nhập tiếng Việt…">Xin chào Việt Nam! Tôi yêu tiếng Việt, yêu những hàng dừa xanh bên dòng sông Bến Tre.</textarea>
-<div class="row"><button id="mic" class="light">◎　Nhận giọng nói</button><button id="clear" class="plain">Xóa văn bản</button></div>
+<div class="row"><button id="mic" class="light">◉　Bật micro</button><button id="clear" class="plain">Xóa văn bản</button></div>
 <hr>
-<div class="pair"><label>Engine<select id="engine"><option value="web">Giọng trình duyệt</option><option value="bb">Backbone · tại máy</option></select></label><label>Giọng đọc<select id="voice"></select></label></div>
+<div class="pair"><label>Nguồn giọng<select id="engine"><option value="web">Giọng trình duyệt</option><option value="bb">Backbone · tại máy</option></select></label><label>Giọng đọc<select id="voice"></select></label></div>
 <div id="connect" hidden><p>Chạy Backbone trên máy với cổng 8765. Token chỉ dùng trong phiên này.</p><label>Token Backbone<input id="token" type="password" autocomplete="off" placeholder="Dán token từ cửa sổ terminal"></label><button id="load" class="light">Kết nối và tải giọng</button></div>
 <div class="actions"><button id="read">▶　Nghe thử</button><button id="stop" class="light">■　Dừng</button></div>
 <p id="status" role="status">Sẵn sàng phân tích</p>
 <p class="note">Giọng và micro trình duyệt có thể dùng dịch vụ bên ngoài. Chọn Backbone để tạo WAV tại máy. Khi chia sẻ, ghi rõ giọng do AI tạo.</p>
 </article>
 <aside>
-<div class="monitor"><div class="row"><small>TÍN HIỆU ÂM THANH</small><span id="format">PCM</span></div><canvas width="800" height="165" id="wave" aria-label="Biên độ mẫu âm thanh"></canvas><div class="row"><span id="duration">Chưa có WAV</span><a id="save" hidden download="FFBila-AI.wav">↓ Tải WAV</a></div><audio id="player" controls hidden></audio></div>
-<article><div class="row"><h2>Phân tích tiếng Việt</h2><small id="coverage"></small></div>
+<div class="monitor"><div class="row"><small>TÍN HIỆU ÂM THANH</small><span id="format">PCM</span></div><canvas width="800" height="165" id="wave" aria-label="Biên độ mẫu âm thanh"></canvas><div class="row"><span id="duration">Chọn Backbone để xem dạng sóng</span><a id="save" hidden download="FFBila-AI.wav">↓ Tải WAV</a></div><audio id="player" controls hidden></audio></div>
+<article><div class="row"><h2>Phân tích văn bản</h2><small id="coverage"></small></div>
 <label>Âm vị · B27-G2P</label><pre id="phones"></pre>
 <label>CVNSS4.0</label><pre id="cvnss"></pre>
 <details><summary>Base27 và trit cân bằng</summary><pre id="digits"></pre><pre id="weights"></pre></details>
 <details><summary>Vòng 108 ô</summary><pre id="ring"></pre></details>
 <p class="note" id="info"></p></article>
-</aside></div>
-<section id="sdk"><small>KIẾN TRÚC　 /　 SDK</small><h2>Một API, hai cách chạy</h2>
+</aside></div></section>
+<section id="sdk"><small>02　/　KIẾN TRÚC SDK</small><h2>Một API, hai cách chạy</h2>
 <p>Backbone xử lý cả chuỗi trên máy và trả WAV. Với engine tách lớp, SDK gọi từng bước bên dưới. Giọng trình duyệt sử dụng Web Speech riêng.</p>
 <div class="flow"><div><small>01　FRONT-END</small><b>Văn bản → âm vị</b>NFC, CVNSS và B27-G2P</div><div><small>02　BACKBONE</small><b>Token âm thanh</b>Mô hình ngôn ngữ</div><div><small>03　ACOUSTIC</small><b>Khung âm học</b>Giải mã chuỗi token</div><div><small>04　VOCODER</small><b>Dạng sóng</b>PCM mono và WAV 16-bit</div></div>
-<pre class="code">import { FFBila, backbone } from './sdk.mjs'
-const sdk = new FFBila(backbone(token))
-for await (const part of sdk.stream('Xin chào Việt Nam!')) {
-  console.log(part.index, part.rate, part.wav)
-}</pre>
-<a href="https://github.com/xulytiengviet/FFBila/blob/main/ffbila/README.md">Hướng dẫn runtime và SDK ↗</a></section>
-<footer>FFBila　·　Xử lý tiếng Việt　 /　 <a href="https://github.com/xulytiengviet/FFBila/blob/main/ffbila/THIRD-PARTY-NOTICES.md">Ghi công và giấy phép</a></footer>
-</main><script type="module" src="studio.mjs"></script>
-</html>
+<details><summary>Nhận dạng tiếng Việt từ tệp âm thanh</summary><p>Trên máy tính, FFmpeg chuyển tệp thành âm thanh mono 16 kHz. TinyASR nhận dạng từng từ và trả về mốc thời gian. SDK phân tích văn bản bằng cùng bảng âm vị với chiều đọc.</p></details>
+<details><summary>Phát theo đoạn và tải WAV</summary><p>SDK chia văn bản theo câu, mỗi đoạn tối đa 240 ký tự. Khi Backbone trả về đoạn WAV đầu tiên, trình duyệt bắt đầu phát trong lúc chờ đoạn tiếp theo. Sau khi hoàn tất, chọn Tải WAV để lưu cả bài.</p></details></section>
+<section id="start"><small>03　/　BẮT ĐẦU</small><h2>Chạy FFBila trên máy</h2>
+<div class="grid setup"><div><h3>Thử phân tích văn bản</h3><p>Cài Git và Node.js 22 trở lên. Chạy ba lệnh bên cạnh trong terminal. Bước này không cần tải mô hình.</p>
+<p>Để đọc thành tệp WAV, khởi động Backbone trên cổng 8765 và nhập token phiên trong phòng thử. Xem hướng dẫn để cấu hình quyền truy cập cho trang web.</p>
+<a href="https://github.com/xulytiengviet/FFBila/blob/main/ffbila/README.md">Hướng dẫn STT và TTS ↗</a></div>
+<div class="snippet"><div class="row"><small id="lang">TERMINAL</small><button id="copy">Sao chép</button></div><pre id="code">git clone --depth 1 -b main https://github.com/xulytiengviet/FFBila.git
+cd FFBila/ffbila
+node cli.mjs encode "Tôi yêu tiếng Việt"</pre>
+<button class="switch" id="example">Xem ví dụ JavaScript →</button></div></div></section>
+<footer><b>FFBila</b>　·　Xử lý tiếng Việt　 /　 <a href="https://github.com/xulytiengviet/FFBila/blob/main/ffbila/THIRD-PARTY-NOTICES.md">Ghi công và giấy phép</a></footer>
+</main><script type="module" src="studio.mjs"></script><script type="module" src="home.mjs"></script>
+</body></html>
