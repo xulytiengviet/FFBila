@@ -2,20 +2,20 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FFBila SDK · Nhận dạng và tổng hợp giọng nói tiếng Việt</title>
+<title>FFBILA 0.3 · Chép lời, đọc tiếng Việt và lưu bản gốc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="studio.css">
-<meta name="description" content="Thử nhận dạng giọng nói, đọc văn bản, tra âm vị B27-G2P và tích hợp FFBila SDK cho tiếng Việt.">
+<meta name="description" content="Tìm hiểu ưu nhược điểm của FFBILA, thử chép lời và nghe tiếng Việt trên web, cài Studio trên Windows để lưu và khôi phục bản thu.">
 <body>
 <header><div><a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2159ef"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M8 18v5m6-11v16m6-21v26m6-20v14m6-10v6"/></svg>FFBila</a>
-<nav><a href="#studio">Phòng thử</a><a href="#sdk">Kiến trúc</a><a href="#start">Cài đặt</a><a class="git" href="https://github.com/xulytiengviet/FFBila">GitHub ↗</a></nav></div></header>
+<nav><a href="#gioi-thieu">Ưu và nhược điểm</a><a href="#studio">Phòng thử</a><a href="#sdk">SDK</a><a href="#start">Cách dùng</a><a class="git" href="https://github.com/xulytiengviet/FFBila">GitHub ↗</a></nav></div></header>
 <main id="top">
 <div class="hero">
-<div><small class="tag">FFBILA　 /　 SDK 0.2.0</small>
+<div><small class="tag">FFBILA　 /　 STUDIO + SDK 0.3.0</small>
 <h1>Nghe và đọc<br><em>tiếng Việt.</em></h1>
-<p>Từ lời nói đến văn bản, từ văn bản đến giọng đọc. Tích hợp cả hai chiều vào ứng dụng với một SDK tiếng Việt.</p>
-<div class="links"><a class="primary" href="#studio">Mở phòng thử　↓</a><a href="#start">Tích hợp SDK　→</a></div></div>
+<p>FFBILA chuyển lời nói thành văn bản (STT) và đọc văn bản thành tiếng (TTS). Trên Windows, bạn có thể chọn giọng nam hoặc nữ và lưu cả bản thu lẫn lời chép trong một tệp .bila.</p>
+<div class="links"><a class="primary" href="#studio">Mở phòng thử　↓</a><a href="#start">Cách dùng　→</a></div></div>
 <div class="dial">
 <div class="row"><small>SÁU THANH TIẾNG VIỆT</small><small>VÒNG 108</small></div>
 <div class="visual">
@@ -26,8 +26,26 @@
 <div class="row data"><span>CVNSS <b id="encoded">maj</b></span><span>Base27 <b id="base"></b></span><span>Ô vòng <b id="indices"></b></span></div></div>
 </div>
 <div class="stats"><div><b>16.878</b> mục âm vị B27-G2P</div><div><b>27</b> ký hiệu Base27</div><div><b>3</b> trit mỗi ký hiệu</div><div><b>108</b> ô trên vòng mã</div></div>
-<section id="studio"><small>01　/　PHÒNG THỬ</small><h2>Thử giọng của bạn</h2>
-<p>Nhập một câu để xem âm vị hoặc dùng micro để chuyển lời nói thành chữ.</p>
+<section id="gioi-thieu" class="guide"><small>01　/　GIỚI THIỆU FFBILA</small>
+<h2>Khi nào nên dùng FFBILA?</h2>
+<p>Ví dụ, khi chép một cuộc phỏng vấn, bạn có thể lưu bản thu để đối chiếu, sửa lời chép rồi tạo một bản đọc mới. Nếu đang nghiên cứu tiếng Việt, hãy chọn lần lượt “ma”, “má”, “mà” ở vòng phía trên để xem mã thay đổi theo thanh điệu.</p>
+<div class="compare">
+<article><h3>Ưu điểm</h3><ul>
+<li><b>Dùng mô hình có sẵn.</b> Sau khi cài đủ mô hình, Studio xử lý trên máy, không cần huấn luyện lại.</li>
+<li><b>Giữ được bản gốc.</b> Mỗi phiên .bila có mã riêng. Hai bản thu cùng lời vẫn được lưu và khôi phục riêng biệt.</li>
+<li><b>Xem cách biểu diễn tiếng Việt.</b> Cùng một câu có thể được phân tích theo âm vị, mã CVNSS4.0, Base27 và trit cân bằng.</li>
+</ul></article>
+<article><h3>Nhược điểm</h3><ul>
+<li><b>Cần soát lại lời chép.</b> Tạp âm, tên riêng và giọng địa phương có thể làm sai kết quả. Giọng tổng hợp không tái hiện nguyên giọng người nói.</li>
+<li><b>Cần cài riêng bộ giọng.</b> Studio hỗ trợ hai lựa chọn nam và nữ, tối đa 3.000 ký tự mỗi lượt đọc. Bản thu tối đa 10 phút và 64 MiB.</li>
+<li><b>Tốn thêm dung lượng.</b> Phiên chứa cả tệp gốc. Dữ liệu không mã hóa, kể cả chữ nhúng trong WAV.</li>
+</ul></article></div>
+<div class="preserve"><h3>Khôi phục được những gì?</h3>
+<p><b>Muốn lấy lại bản thu</b> thì giữ tệp <code>.bila</code>. Studio lấy lại từng byte âm thanh đã lưu. Chỉ giữ lời chép sẽ mất giọng và ngữ điệu ban đầu.</p>
+<p><b>Muốn lấy lại chữ</b> thì giữ WAV do Studio 0.3 tạo. Studio đọc dữ liệu nhúng để giữ nguyên cả dấu câu và khoảng trắng. Chuyển WAV sang MP3 hoặc sửa tệp có thể làm mất dữ liệu này.</p></div>
+</section>
+<section id="studio"><small>02　/　PHÒNG THỬ</small><h2>Thử giọng của bạn</h2>
+<p>Nhập một câu, chọn giọng tiếng Việt rồi bấm <b>Nghe thử</b>. Để chép lời, bấm <b>Bật micro</b> và cho phép trình duyệt dùng micro. Nếu thiếu giọng Việt hoặc cần giữ bản thu, hãy <a href="#start">dùng Studio trên máy</a>.</p>
 <div class="grid">
 <article>
 <div class="row"><label for="input">Văn bản tiếng Việt</label><small id="count"></small></div>
@@ -49,19 +67,31 @@
 <details><summary>Vòng 108 ô</summary><pre id="ring"></pre></details>
 <p class="note" id="info"></p></article>
 </aside></div></section>
-<section id="sdk"><small>02　/　KIẾN TRÚC SDK</small><h2>Một API, hai cách chạy</h2>
+<section id="start" class="guide"><small>03　/　CÁCH DÙNG</small><h2>Chạy Studio trên Windows x64</h2>
+<p>Để thử nhanh trên web, chỉ cần <a href="#studio">mở phòng thử</a>. Nếu xử lý bản ghi riêng tư, hãy dùng Studio cục bộ sau khi cài các thành phần dưới đây.</p>
+<ol class="steps">
+<li><h3>Tải mã nguồn</h3><p>Cài <a href="https://nodejs.org/en/download">Node.js 22 trở lên</a>. <a href="https://github.com/xulytiengviet/FFBila/archive/refs/heads/master.zip">Tải ZIP mã nguồn</a> và giải nén. Bạn đã có thể đóng gói chữ và khôi phục phiên.</p></li>
+<li><h3>Thêm tiếng nói</h3><p>Cài <a href="https://ffmpeg.org/download.html">FFmpeg</a> vào PATH và <a href="https://github.com/cryptofundsasia-code/voice/tree/HEAD/studio">Giọng Việt Studio x64 Turbo</a>. Dùng bản đầy đủ để có hai giọng. Kiểm tra ID giọng theo <a href="https://github.com/xulytiengviet/FFBila/blob/master/ffbila/LOCAL.md">hướng dẫn cấu hình</a>.</p></li>
+<li><h3>Mở FFBila.cmd</h3><p>Nhấp đúp tệp ở thư mục gốc. Nếu trình duyệt chưa mở, truy cập địa chỉ 127.0.0.1 hiện trong cửa sổ lệnh. Giữ cửa sổ này khi làm việc và nhấn Ctrl+C để đóng.</p></li>
+</ol>
+<h3>Chọn việc cần làm trong Studio</h3>
+<details open><summary>Chép lời từ bản thu</summary><p>Chọn WAV, MP3 hoặc FLAC, chọn <b>Giọng Việt</b> rồi bấm <b>Chép lời</b>. Tải .bila trước khi sửa chữ hoặc mở phiên khác. Nếu chọn <a href="https://github.com/xulytiengviet/bkai-gipformer-rs">BKAI</a>, cần chạy máy chủ cục bộ riêng. Mã và trọng số BKAI được công bố theo CC BY-NC 4.0, chỉ dùng phi thương mại.</p></details>
+<details><summary>Đọc văn bản bằng giọng nam hoặc nữ</summary><p>Nhập chữ hoặc mở TXT UTF-8. Chọn <b>Giọng nam</b> hoặc <b>Giọng nữ</b>, bấm <b>Tạo WAV</b> rồi <b>Tải WAV</b>. Chọn <b>Đóng gói chữ</b> nếu muốn lưu bản đã sửa vào phiên mới.</p></details>
+<details><summary>Lấy lại bản thu hoặc văn bản gốc</summary><p>Chọn .bila, bấm <b>Mở</b> rồi <b>Khôi phục tệp gốc</b>. Đổi đuôi .bin về định dạng ban đầu, chẳng hạn .wav. Để lấy chữ từ WAV có nhúng, mở WAV và chọn <b>Tải chữ gốc</b>.</p></details>
+</section>
+<section id="sdk"><small>04　/　KIẾN TRÚC SDK</small><h2>Một API, hai cách chạy</h2>
 <p>Backbone xử lý cả chuỗi trên máy và trả WAV. Với engine tách lớp, SDK gọi từng bước bên dưới. Giọng trình duyệt sử dụng Web Speech riêng.</p>
 <div class="flow"><div><small>01　FRONT-END</small><b>Văn bản → âm vị</b>NFC, CVNSS và B27-G2P</div><div><small>02　BACKBONE</small><b>Token âm thanh</b>Mô hình ngôn ngữ</div><div><small>03　ACOUSTIC</small><b>Khung âm học</b>Giải mã chuỗi token</div><div><small>04　VOCODER</small><b>Dạng sóng</b>PCM mono và WAV 16-bit</div></div>
 <details><summary>Nhận dạng tiếng Việt từ tệp âm thanh</summary><p>Trên máy tính, FFmpeg chuyển tệp thành âm thanh mono 16 kHz. TinyASR nhận dạng từng từ và trả về mốc thời gian. SDK phân tích văn bản bằng cùng bảng âm vị với chiều đọc.</p></details>
 <details><summary>Phát theo đoạn và tải WAV</summary><p>SDK chia văn bản theo câu, mỗi đoạn tối đa 240 ký tự. Khi Backbone trả về đoạn WAV đầu tiên, trình duyệt bắt đầu phát trong lúc chờ đoạn tiếp theo. Sau khi hoàn tất, chọn Tải WAV để lưu cả bài.</p></details></section>
-<section id="start"><small>03　/　BẮT ĐẦU</small><h2>Chạy FFBila trên máy</h2>
-<div class="grid setup"><div><h3>Thử phân tích văn bản</h3><p>Cài Git và Node.js 22 trở lên. Chạy ba lệnh bên cạnh trong terminal. Bước này không cần tải mô hình.</p>
+<section id="developers"><small>05　/　DÀNH CHO LẬP TRÌNH VIÊN</small><h2>Thử SDK với Node.js</h2>
+<div class="grid setup"><div><h3>Thử phân tích văn bản</h3><p>Cài Git và Node.js 22 trở lên. Chạy ba lệnh trong khung TERMINAL trong terminal. Bước này không cần tải mô hình.</p>
 <p>Để đọc thành tệp WAV, khởi động Backbone trên cổng 8765 và nhập token phiên trong phòng thử. Xem hướng dẫn để cấu hình quyền truy cập cho trang web.</p>
-<a href="https://github.com/xulytiengviet/FFBila/blob/main/ffbila/README.md">Hướng dẫn STT và TTS ↗</a></div>
-<div class="snippet"><div class="row"><small id="lang">TERMINAL</small><button id="copy">Sao chép</button></div><pre id="code">git clone --depth 1 -b main https://github.com/xulytiengviet/FFBila.git
+<a href="https://github.com/xulytiengviet/FFBila/blob/master/ffbila/README.md">Hướng dẫn STT và TTS ↗</a></div>
+<div class="snippet"><div class="row"><small id="lang">TERMINAL</small><button id="copy">Sao chép</button></div><pre id="code">git clone --depth 1 -b master https://github.com/xulytiengviet/FFBila.git
 cd FFBila/ffbila
 node cli.mjs encode "Tôi yêu tiếng Việt"</pre>
 <button class="switch" id="example">Xem ví dụ JavaScript →</button></div></div></section>
-<footer><b>FFBila</b>　·　Xử lý tiếng Việt　 /　 <a href="https://github.com/xulytiengviet/FFBila/blob/main/ffbila/THIRD-PARTY-NOTICES.md">Ghi công và giấy phép</a></footer>
+<footer><b>FFBila</b>　·　Xử lý tiếng Việt　 /　 <a href="https://github.com/xulytiengviet/FFBila/blob/master/ffbila/THIRD-PARTY-NOTICES.md">Ghi công và giấy phép</a></footer>
 </main><script type="module" src="studio.mjs"></script><script type="module" src="home.mjs"></script>
 </body></html>
