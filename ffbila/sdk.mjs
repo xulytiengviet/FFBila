@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {project,speechText} from './core.mjs'
 export * from './core.mjs'
-export const version='0.2.0'
+export const version='0.3.0'
 let dictionary
 async function load(){
   const url=new URL('./phones.tsv',import.meta.url)

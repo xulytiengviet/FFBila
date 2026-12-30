@@ -1,0 +1,87 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FFBila · Phòng tiếng Việt</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vh 5%;max-width:1160px;background:#f1f5f8;color:#132f49;font:16px/1.55 system-ui}
+header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}strong{font-size:23px}small,summary{color:#086960}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:.6em 0}h2{margin:0 0 14px;font-size:18px}
+main{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}section,details{background:white;border:1px solid #d8e2ea;border-radius:18px;padding:22px;min-width:0}
+button,select,input,textarea{font:inherit;max-width:100%;border:1px solid #cbd9e3;border-radius:9px;padding:10px;background:white;color:inherit}
+button,summary{cursor:pointer}button:hover{border-color:#067267}button.primary{background:#086960;color:white}button:disabled{opacity:.5}textarea{width:100%;resize:vertical;margin:0 0 10px}p{font-size:14px;color:#476075}audio{width:100%;margin:14px 0}output{display:block;padding:16px 0;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#065d9c} @media(max-width:760px){main{grid-template-columns:1fr}section{padding:15px}}
+</style>
+<header><strong>◉ FFBila</strong><small>0.3 · Xử lý trên máy</small></header>
+<h1>Chép lời và đọc tiếng Việt</h1>
+<main><section><h2>Văn bản</h2>
+<textarea id="editor" rows="8" placeholder="Nhập tiếng Việt hoặc mở một phiên đã lưu…"></textarea>
+<div class="row"><select id="voice" aria-label="Giọng đọc"><option value="nam">Giọng nam</option><option value="nu">Giọng nữ</option></select>
+<button class="primary" id="tts">Tạo WAV</button><button id="pack">Đóng gói chữ</button></div>
+<p>WAV do AI tạo có chứa văn bản. Tối đa 3.000 ký tự mỗi lần đọc.</p></section>
+<section><h2>Bản thu và phiên lưu</h2>
+<input type="file" id="file" accept="audio/*,.bila,.txt">
+<p>Mở TXT, BILA hoặc WAV có nhúng để lấy chữ. Với bản thu thường, chọn bộ nhận dạng rồi bấm Chép lời.</p>
+<div class="row"><button id="open">Mở</button><select id="engine" aria-label="Bộ nhận dạng"><option value="studio">Giọng Việt</option><option value="bkai">BKAI</option></select><button class="primary" id="stt">Chép lời</button></div>
+<audio controls id="player"></audio>
+<div class="row"><a id="download" hidden>Tải kết quả</a><button id="restore" hidden>Khôi phục tệp gốc</button><a hidden id="txt">Tải chữ gốc</a></div>
+</section></main>
+<output id="status" role="status">Sẵn sàng. Tải kết quả trước khi mở phiên khác.</output>
+<details><summary>Ánh xạ của kết quả gần nhất · CVNSS4.0 / Base27 / Trit</summary><pre id="info"></pre></details>
+<p>Bản chép tự động có thể sai. Giữ tệp .bila để phục hồi bản thu. Tệp lưu không mã hóa. Khi sửa chữ, hãy đóng gói lại để lưu một phiên mới.</p>
+<script>
+const el=id=>document.getElementById(id)
+let session,original
+async function api(op,data){
+ const r=await fetch('/'+op,{method:'POST',headers:{'X-Bila':'1'},body:data})
+ if(!r.ok)throw Error(await r.text())
+ return r.blob()
+}
+function link(id,data,name){
+ const a=el(id)
+ if(a.href)URL.revokeObjectURL(a.href)
+ a.href=URL.createObjectURL(data);a.download=name;a.hidden=false
+}
+function play(data){
+ const a=el('player')
+ if(a.src)URL.revokeObjectURL(a.src)
+ a.removeAttribute('src')
+ if(data)a.src=URL.createObjectURL(data)
+}
+async function show(data,isPackage,audio){
+ const m=JSON.parse(await (await api('inspect',data)).text())
+ session=isPackage?data:null
+ original=m.text
+ el('editor').value=m.text
+ el('restore').hidden=!session
+ link('txt',new Blob([original]),'van-ban.txt')
+ link('download',data,m.id+(session?'.bila':'.wav'))
+ el('download').textContent=session?'Tải .bila':'Tải WAV'
+ play(audio)
+ el('info').textContent=['ID  '+m.id,'CVNSS4.0  '+m.cvnss,'Base27  '+m.digits,'Trit (tối đa 90 / '+m.count+')  '+m.trits.join(' ')].join('\n\n')
+ return ({text:'Đã lưu chữ trong phiên.',metadata:'Đã đọc chữ nhúng, không chạy STT.',turbo:'WAV chứa chữ gốc · '+m.voice,studio:'Đã chép bằng Giọng Việt.',bkai:'Đã chép bằng BKAI.'})[m.engine]
+}
+function action(id,fn){
+ el(id).onclick=async()=>{
+ const controls=document.querySelectorAll('button,textarea,input,select')
+ controls.forEach(c=>c.disabled=true)
+ el('status').textContent='Đang xử lý…'
+ try{el('status').textContent=await fn()}catch(e){el('status').textContent='Chưa hoàn tất · '+e.message}
+ finally{controls.forEach(c=>c.disabled=false)}
+ }
+}
+const file=()=>{const f=el('file').files[0];if(!f)throw Error('Hãy chọn tệp');return f}
+el('editor').oninput=()=>original=undefined
+const content=()=>original??el('editor').value
+action('pack',async()=>show(await api('pack',content()),true))
+action('tts',async()=>{const w=await api(el('voice').value,content());return show(w,false,w)})
+action('stt',async()=>{const f=file();return show(await api(el('engine').value,f),true,f)})
+action('open',async()=>{
+ const f=file()
+ if(/\.txt$/i.test(f.name))return show(await api('pack',f),true)
+ const pkg=/\.bila$/i.test(f.name)
+ return show(f,pkg,pkg?null:f)
+})
+action('restore',async()=>{
+ const raw=await api('restore',session)
+ const a=document.createElement('a');a.href=URL.createObjectURL(raw);a.download='ban-goc.bin'
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ a.click()
+ return 'Đã phục hồi. Đổi đuôi .bin về định dạng ban đầu.'
+})
+</script></html>

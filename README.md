@@ -2,7 +2,9 @@
 
 [SDK và hướng dẫn tiếng Việt](ffbila/README.md) · [Phòng thử](https://xulytiengviet.github.io/FFBila/) · [SDK](ffbila/sdk.mjs) · [Ghi công và giấy phép](ffbila/THIRD-PARTY-NOTICES.md)
 
-FFBila 0.2.0 dùng chung CVNSS4.0, Base27, trit cân bằng và vòng 108 ô cho nhận dạng và tổng hợp giọng nói. Chạy thử với Node.js 22+ từ thư mục gốc.
+**[FFBila Studio cục bộ cho Windows](ffbila/LOCAL.md)** · Mở FFBila.cmd với Node 22+. Chép lời, đọc bằng hai giọng, lưu bản thu trong .bila và lấy lại văn bản nhúng từ WAV. Đọc hướng dẫn để cài engine giọng nói.
+
+FFBila 0.3.0 dùng chung CVNSS4.0, Base27, trit cân bằng và vòng 108 ô cho nhận dạng và tổng hợp giọng nói. Chạy thử với Node.js 22+ từ thư mục gốc.
 
 ```sh
 node ffbila/cli.mjs encode "Xin chào Việt Nam!"

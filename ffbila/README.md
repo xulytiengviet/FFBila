@@ -1,5 +1,6 @@
-# FFBila 0.2.0 · SDK giọng nói tiếng Việt
+# FFBila 0.3.0 · SDK giọng nói tiếng Việt
 
+[Studio, CLI hai giọng và khôi phục nguyên bản](LOCAL.md) · Các API 0.2 bên dưới vẫn hoạt động.
 Chạy các lệnh từ thư mục `ffbila/`. Cần Node.js 22+ và FFmpeg trong PATH cho STT và kiểm thử. Không cần npm install.
 
 ```sh
